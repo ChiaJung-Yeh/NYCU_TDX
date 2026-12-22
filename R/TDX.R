@@ -1337,7 +1337,7 @@ Rail_TravelTime=function(access_token, operator, out=F){
     stop("The file name must contain '.csv' or '.txt' when exporting text.\n")
   }
 
-  if(operator %in% c("TRTC","KRTC","TYMC","NTDLRT","TMRT","KLRT")){
+  if(operator %in% c("TRTC","KRTC","TYMC","","TMRT","KLRT","NTMC")){
     url=paste0("https://tdx.transportdata.tw/api/basic/v2/Rail/Metro/S2STravelTime/", operator, "?%24format=JSON")
   }else{
     stop(paste0("'",operator, "' travel time data is not avaliable.\n"))
