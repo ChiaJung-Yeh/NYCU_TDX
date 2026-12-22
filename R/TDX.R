@@ -1212,7 +1212,7 @@ Rail_TimeTable=function(access_token, operator, record, out=F){
       url="https://tdx.transportdata.tw/api/basic/v3/Rail/TRA/GeneralStationTimetable?&$format=JSON"
     }else if (operator=="THSR"){
       stop("THSR does not provide 'station' time table up to now! Please use 'general' time table.")
-    }else if (operator %in% c("TRTC","KRTC","TYMC","NTALRT","NTDLRT","KLRT")){
+    }else if (operator %in% c("TRTC","KRTC","TYMC","NTALRT","NTDLRT","KLRT","NTMC")){
       url=paste0("https://tdx.transportdata.tw/api/basic/v2/Rail/Metro/StationTimeTable/", operator, "?&%24format=JSON")
     }else if (operator %in% c("TMRT","AFR")){
       stop(paste0(operator, " does not provide 'station' time table up to now! Please check out other rail system."))
@@ -1246,7 +1246,7 @@ Rail_TimeTable=function(access_token, operator, record, out=F){
                                      TrainTypeName=unlist(mapply(function(x) data_all$Timetables[[x]]$TrainTypeName$Zh_tw, c(1:nrow(data_all)))),
                                      ArrivalTime=unlist(mapply(function(x) data_all$Timetables[[x]]$ArrivalTime, c(1:nrow(data_all)))),
                                      DepartureTime=unlist(mapply(function(x) data_all$Timetables[[x]]$DepartureTime, c(1:nrow(data_all)))))
-    }else if (operator %in% c("TRTC","KRTC","TYMC","NTDLRT","NTALRT","KLRT")){
+    }else if (operator %in% c("TRTC","KRTC","TYMC","NTDLRT","NTALRT","KLRT","NTMC")){
       data_all$StationName=data_all$StationName$Zh_tw
       data_all$DestinationStationName=data_all$DestinationStationName$Zh_tw
       station=data_all[, c("RouteID","LineID","StationID","StationName","Direction","DestinationStaionID","DestinationStationName")]%>%
@@ -1264,7 +1264,7 @@ Rail_TimeTable=function(access_token, operator, record, out=F){
       url="https://tdx.transportdata.tw/api/basic/v3/Rail/TRA/GeneralTrainTimetable?&$format=JSON"
     }else if (operator=="THSR"){
       url="https://tdx.transportdata.tw/api/basic/v2/Rail/THSR/GeneralTimetable?&$format=JSON"
-    }else if (operator %in% c("TRTC","KRTC","TYMC","NTDLRT","KLRT","TMRT")){
+    }else if (operator %in% c("TRTC","KRTC","TYMC","NTDLRT","KLRT","TMRT","NTMC")){
       stop("MRT system does not provide 'general' time table up to now! Please use 'station' time table.")
     }else if (operator=="AFR"){
       url="https://tdx.transportdata.tw/api/basic/v3/Rail/AFR/GeneralTrainTimetable?&%24format=JSON"
