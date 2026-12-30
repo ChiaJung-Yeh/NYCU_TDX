@@ -1031,38 +1031,38 @@ Geocoding=function(access_token, address, dtype="text", out=F, message=T){
 
   for (i in c(1:length(address))){
     cli_progress_update()
-    nexti=F
+    nexti=FALSE
     while (!nexti){
       tryCatch({
-        address_temp=gsub("?@", 1, address[i])%>%
+        address_temp=gsub("?@", 1, chartr("０１２３４５６７８９", "0123456789", address[i]))%>%
           gsub("\\/", "", .) %>%
           url_encode()
 
         url=paste0("https://tdx.transportdata.tw/api/advanced/V3/Map/GeoCode/Coordinate/Address/", address_temp, "?&$format=JSON")
-        add_temp=GET(url, add_headers(Accept="application/+json", Authorization=paste("Bearer", access_token)))%>%
-          content()
+        res=GET(url, add_headers(Accept="application/+json", Authorization=paste("Bearer", access_token)))
 
-        if (length(add_temp)==0){
+        if(res$status_code==500){
           cli_alert_info(paste0("CANNOT Geocode ", AddressOriginal=address[i], "\n"))
           record_fail=c(record_fail, address[i])
-        }else if (length(add_temp)==14){
+        }else if(res$status_code==401){
           stop("Your access token is invalid!")
         }else{
+          add_temp=content(res)
           add_temp=data.frame(AddressOriginal=address[i],
                               AddressNew=add_temp[[1]]$Address,
                               geometry=add_temp[[1]]$Geometry)
           address_record=rbind(address_record, add_temp)
         }
-        nexti=T
+        nexti=TRUE
 
       }, error=function(err){
         if (grepl("externalptr", conditionMessage(err))){
           cat(paste0("Reconnect!!\n"))
-          nexti=F
+          nexti=FALSE
         }else if(grepl("subscript out of bounds", conditionMessage(err))){
           cli_alert_info(paste0("CANNOT Geocode ", AddressOriginal=address[i], "\n"))
           record_fail=c(record_fail, address[i])
-          nexti=T
+          nexti=TRUE
         }else{
           stop("Your access token is invalid!")
         }
@@ -1337,7 +1337,7 @@ Rail_TravelTime=function(access_token, operator, out=F){
     stop("The file name must contain '.csv' or '.txt' when exporting text.\n")
   }
 
-  if(operator %in% c("TRTC","KRTC","TYMC","","TMRT","KLRT","NTMC")){
+  if(operator %in% c("TRTC","KRTC","TYMC","TMRT","KLRT","NTMC")){
     url=paste0("https://tdx.transportdata.tw/api/basic/v2/Rail/Metro/S2STravelTime/", operator, "?%24format=JSON")
   }else{
     stop(paste0("'",operator, "' travel time data is not avaliable.\n"))
