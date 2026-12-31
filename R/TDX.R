@@ -1041,7 +1041,7 @@ Geocoding=function(access_token, address, dtype="text", out=F, message=T){
         url=paste0("https://tdx.transportdata.tw/api/advanced/V3/Map/GeoCode/Coordinate/Address/", address_temp, "?&$format=JSON")
         res=GET(url, add_headers(Accept="application/+json", Authorization=paste("Bearer", access_token)))
 
-        if(res$status_code==500){
+        if(res$status_code %in% c(500,400)){
           cli_alert_info(paste0("CANNOT Geocode ", AddressOriginal=address[i], "\n"))
           record_fail=c(record_fail, address[i])
         }else if(res$status_code==401){
@@ -1056,8 +1056,9 @@ Geocoding=function(access_token, address, dtype="text", out=F, message=T){
         nexti=TRUE
 
       }, error=function(err){
-        if (grepl("externalptr", conditionMessage(err))){
-          cat(paste0("Reconnect!!\n"))
+        # print(conditionMessage(err))
+        if (grepl("externalptr|Error in the HTTP2 framing layer", conditionMessage(err))){
+          # cat(paste0("Reconnect!!\n"))
           nexti=FALSE
         }else if(grepl("subscript out of bounds", conditionMessage(err))){
           cli_alert_info(paste0("CANNOT Geocode ", AddressOriginal=address[i], "\n"))
